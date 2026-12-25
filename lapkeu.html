@@ -1,1 +1,1002 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Kas RW 002" />
+  <title>Kas RW 002 Ababil 2</title>
+  <link rel="manifest" id="pwa-manifest" />
+  <script>
+    (function() {
+      const iconSvg = `<svg xmlns="http://w3.org" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#0f766e"/><text x="50%" y="55%" font-size="220" font-family="Arial, sans-serif" font-weight="bold" fill="#ffffff" text-anchor="middle" dominant-baseline="middle">RW2</text></svg>`;
+      const iconUrl = "data:image/svg+xml;base64," + btoa(iconSvg);
+      const manifestObj = {
+        name: "Kas RW 002 Ababil 2",
+        short_name: "Kas RW 002",
+        start_url: "./",
+        display: "standalone",
+        background_color: "#f1f5f9",
+        theme_color: "#0f766e",
+        icons: [{ src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+      document.getElementById("pwa-manifest").setAttribute("href", URL.createObjectURL(manifestBlob));
+    })();
+  </script>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --green: #16a34a;
+      --red: #dc2626;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 90px; }
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff; padding: 16px; position: sticky; top: 0; z-index: 20;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    header h1 { font-size: 18px; font-weight: 700; }
+    header p { font-size: 12px; opacity: 0.9; margin-top: 2px; }
+    .tabs { display: flex; gap: 8px; margin-top: 12px; }
+    .tab-btn {
+      flex: 1; padding: 8px; border: none; border-radius: 8px; font-weight: 700; font-size: 14px;
+      background: rgba(255,255,255,0.2); color: #fff; cursor: pointer;
+    }
+    .tab-btn.active { background: #fff; color: var(--primary-dark); }
+    .container { padding: 14px; max-width: 600px; margin: 0 auto; }
+    .summary-card {
+      background: var(--card); border-radius: 14px; padding: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 12px;
+    }
+    .saldo-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .saldo-amount { font-size: 26px; font-weight: 800; color: var(--primary-dark); margin: 4px 0 12px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat-box { background: #f8fafc; padding: 10px; border-radius: 10px; border: 1px solid var(--border); }
+    .stat-box span { display: block; font-size: 11px; color: var(--muted); }
+    .stat-box strong { font-size: 14px; margin-top: 2px; display: block; }
+    .debit-text { color: var(--green); }
+    .kredit-text { color: var(--red); }
+
+    .ttd-box {
+      background: var(--card); border-radius: 12px; padding: 12px; margin-bottom: 12px;
+      border: 1px solid var(--border);
+    }
+    .ttd-box summary { font-size: 13px; font-weight: 700; color: var(--primary-dark); cursor: pointer; }
+    .ttd-section { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
+    .ttd-section-title { font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; }
+    .ttd-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .ttd-inputs input { width: 100%; padding: 8px; font-size: 12px; border: 1px solid var(--border); border-radius: 8px; }
+
+    .controls { display: flex; gap: 8px; margin-bottom: 10px; }
+    select, input {
+      padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+      background: #fff; font-size: 14px; color: var(--text);
+    }
+    select { flex: 1; font-weight: 600; }
+    .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .btn {
+      padding: 11px 10px; border: none; border-radius: 10px; font-weight: 700;
+      font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn:active { opacity: 0.8; transform: scale(0.98); }
+    .btn-pdf { background: #dc2626; color: #fff; }
+    .btn-excel { background: #15803d; color: #fff; }
+    .btn-backup { background: #0284c7; color: #fff; }
+    .btn-restore { background: #475569; color: #fff; }
+    .btn-reset { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; grid-column: span 2; }
+
+    .month-group { margin-bottom: 18px; }
+    .month-title {
+      font-size: 13px; font-weight: 700; color: var(--primary-dark);
+      background: #ccfbf1; padding: 6px 12px; border-radius: 8px; margin-bottom: 8px;
+      display: flex; justify-content: space-between;
+    }
+    .tx-card {
+      background: var(--card); border-radius: 12px; padding: 12px; margin-bottom: 8px;
+      border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;
+    }
+    .tx-info { flex: 1; padding-right: 10px; }
+    .tx-date { font-size: 11px; color: var(--muted); }
+    .tx-desc { font-size: 14px; font-weight: 600; margin: 2px 0; }
+    .tx-bal { font-size: 11px; color: var(--muted); }
+    .tx-right { text-align: right; }
+    .tx-nominal { font-size: 14px; font-weight: 700; }
+    .del-btn {
+      margin-top: 4px; background: none; border: none; color: #94a3b8;
+      font-size: 11px; text-decoration: underline; cursor: pointer;
+    }
+
+    .fab {
+      position: fixed; bottom: 20px; right: 20px; background: var(--primary);
+      color: #fff; border: none; border-radius: 50px; padding: 14px 20px;
+      font-size: 15px; font-weight: 700; box-shadow: 0 4px 14px rgba(15,118,110,0.4);
+      cursor: pointer; z-index: 30;
+    }
+
+    .modal {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+      z-index: 50; align-items: flex-end; justify-content: center;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      background: #fff; width: 100%; max-width: 600px; border-radius: 20px 20px 0 0;
+      padding: 20px;
+    }
+    .modal-box h3 { margin-bottom: 14px; font-size: 17px; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
+    .form-group input, .form-group select { width: 100%; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 16px; }
+    .btn-save { background: var(--primary); color: #fff; flex: 2; padding: 12px; font-size: 15px; }
+    .btn-cancel { background: #e2e8f0; color: var(--text); flex: 1; padding: 12px; font-size: 15px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Laporan Kas RW 002 Ababil 2</h1>
+  <p>Buku Kas Digital Terpadu</p>
+  <div class="tabs">
+    <button type="button" class="tab-btn active" onclick="switchYear(2026)" id="tab2026">Tahun 2026</button>
+    <button type="button" class="tab-btn" onclick="switchYear(2027)" id="tab2027">Tahun 2027</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="summary-card">
+    <div class="saldo-label">SALDO AKHIR KAS (<span id="labelTahun">2026</span>)</div>
+    <div class="saldo-amount" id="totalSaldo">Rp 0</div>
+    <div class="grid-2">
+      <div class="stat-box">
+        <span>Total Pemasukan (Debit)</span>
+        <strong class="debit-text" id="totalDebit">Rp 0</strong>
+      </div>
+      <div class="stat-box">
+        <span>Total Pengeluaran (Kredit)</span>
+        <strong class="kredit-text" id="totalKredit">Rp 0</strong>
+      </div>
+    </div>
+  </div>
+
+  <details class="ttd-box">
+    <summary>✍️ Pejabat Penandatangan (Jabatan &amp; Nama)</summary>
+    
+    <div class="ttd-section">
+      <div class="ttd-section-title">Penandatangan 1 (Mengetahui - Kiri)</div>
+      <div class="ttd-inputs">
+        <input type="text" id="jabatan1" placeholder="Jabatan (mis: Ketua RW 002)" onchange="saveTTD()" />
+        <input type="text" id="nama1" placeholder="Nama Pejabat 1" onchange="saveTTD()" />
+      </div>
+    </div>
+
+    <div class="ttd-section">
+      <div class="ttd-section-title">Penandatangan 2 (Dibuat Oleh - Kanan)</div>
+      <div class="ttd-inputs">
+        <input type="text" id="jabatan2" placeholder="Jabatan (mis: Bendahara RW)" onchange="saveTTD()" />
+        <input type="text" id="nama2" placeholder="Nama Pejabat 2" onchange="saveTTD()" />
+      </div>
+    </div>
+
+    <div class="ttd-section">
+      <div class="ttd-section-title">Tempat / Kota Laporan</div>
+      <div class="ttd-inputs">
+        <input type="text" id="kotaLaporan" placeholder="Kota (mis: Gresik)" value="Gresik" onchange="saveTTD()" style="grid-column: span 2;" />
+      </div>
+    </div>
+  </details>
+
+  <div class="controls">
+    <select id="filterBulan" onchange="render()">
+      <option value="ALL">Semua Bulan</option>
+      <option value="01">Januari</option>
+      <option value="02">Februari</option>
+      <option value="03">Maret</option>
+      <option value="04">April</option>
+      <option value="05">Mei</option>
+      <option value="06">Juni</option>
+      <option value="07">Juli</option>
+      <option value="08">Agustus</option>
+      <option value="09">September</option>
+      <option value="10">Oktober</option>
+      <option value="11">November</option>
+      <option value="12">Desember</option>
+    </select>
+  </div>
+
+  <div class="action-grid">
+    <button type="button" class="btn btn-pdf" onclick="downloadPDFOffline()">📕 Unduh PDF</button>
+    <button type="button" class="btn btn-excel" onclick="downloadExcelOffline()">📗 Unduh Excel</button>
+    <button type="button" class="btn btn-backup" onclick="backupExcelXlsx()">💾 Backup (.xlsx)</button>
+    <button type="button" class="btn btn-restore" onclick="document.getElementById('restoreFile').click()">📂 Restore (.xlsx)</button>
+    <button type="button" class="btn btn-reset" onclick="resetDefaultData()">🔄 Reset ke Data Awal (Spreadsheet)</button>
+    <input type="file" id="restoreFile" accept=".xlsx,.xls,.csv,.json" style="display:none" onchange="restoreDataFile(event)" />
+  </div>
+
+  <div id="listContainer"></div>
+</div>
+
+<button type="button" class="fab" onclick="openModal()">+ Catat Transaksi</button>
+
+<div class="modal" id="txModal">
+  <div class="modal-box">
+    <h3>Tambah Transaksi Kas (<span id="modalYear">2026</span>)</h3>
+    <div class="form-group">
+      <label>Tanggal</label>
+      <input type="date" id="inTanggal" />
+    </div>
+    <div class="form-group">
+      <label>Jenis Transaksi</label>
+      <select id="inJenis">
+        <option value="debit">Pemasukan (Debit +)</option>
+        <option value="kredit">Pengeluaran (Kredit -)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Keterangan</label>
+      <input type="text" id="inKet" placeholder="Contoh: Iuran RT 001 / Konsumsi Rapat" />
+    </div>
+    <div class="form-group">
+      <label>Nominal (Rp)</label>
+      <input type="number" id="inNominal" placeholder="100000" />
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-cancel" onclick="closeModal()">Batal</button>
+      <button type="button" class="btn btn-save" onclick="saveTx()">Simpan</button>
+    </div>
+  </div>
+</div>
+<script>
+  const INITIAL_SALDO_2026 = 874000;
+  const DEFAULT_DATA_2026 = [
+    { id: 1, date: "2026-01-04", desc: "Posyandu", type: "kredit", amount: 100000 },
+    { id: 2, date: "2026-01-04", desc: "Iuran RT 002", type: "debit", amount: 144000 },
+    { id: 3, date: "2026-01-10", desc: "Iuran RT 003", type: "debit", amount: 70000 },
+    { id: 4, date: "2026-01-12", desc: "Solar 10 Ltr Diesell Bozem", type: "kredit", amount: 100000 },
+    { id: 5, date: "2026-01-24", desc: "Iuran RT 001", type: "debit", amount: 108000 },
+    { id: 6, date: "2026-01-24", desc: "Konsumsi Rapat", type: "kredit", amount: 100000 },
+    { id: 7, date: "2026-01-26", desc: "Wifii LDP", type: "debit", amount: 250000 },
+    { id: 8, date: "2026-02-03", desc: "Posyandu", type: "kredit", amount: 100000 },
+    { id: 9, date: "2026-02-05", desc: "Iuran RT 002", type: "kredit", amount: 74000 },
+    { id: 10, date: "2026-02-08", desc: "Iuran RT 003", type: "kredit", amount: 74000 },
+    { id: 11, date: "2026-02-24", desc: "Iuran RT 001", type: "kredit", amount: 108000 },
+    { id: 12, date: "2026-02-28", desc: "Wifii LDP", type: "debit", amount: 260000 },
+    { id: 13, date: "2026-03-05", desc: "Iuran RT 002", type: "debit", amount: 74000 },
+    { id: 14, date: "2026-03-06", desc: "Posyandu", type: "kredit", amount: 100000 },
+    { id: 15, date: "2026-03-11", desc: "Konsumsi Rapat", type: "kredit", amount: 100000 },
+    { id: 16, date: "2026-03-12", desc: "Pembuatan Banner", type: "kredit", amount: 200000 },
+    { id: 17, date: "2026-03-13", desc: "Iuran RT 003", type: "debit", amount: 74000 },
+    { id: 18, date: "2026-03-14", desc: "Iuran RT 001", type: "debit", amount: 110000 },
+    { id: 19, date: "2026-03-31", desc: "Wifii LDP", type: "debit", amount: 270000 },
+    { id: 20, date: "2026-04-04", desc: "Halal Bihalal", type: "kredit", amount: 1663000 },
+    { id: 21, date: "2026-04-08", desc: "Pemasukan", type: "debit", amount: 100000 },
+    { id: 22, date: "2026-04-10", desc: "Iuran RT 003", type: "debit", amount: 78000 },
+    { id: 23, date: "2026-04-13", desc: "Iuran RT 002", type: "debit", amount: 76000 },
+    { id: 24, date: "2026-04-17", desc: "Konsumsi Rapat", type: "kredit", amount: 100000 },
+    { id: 25, date: "2026-04-25", desc: "Pemasukan", type: "debit", amount: 120000 },
+    { id: 26, date: "2026-04-25", desc: "Wifii LDP", type: "debit", amount: 250000 },
+    { id: 27, date: "2026-04-27", desc: "Iuran RT 001", type: "debit", amount: 114000 },
+    { id: 28, date: "2026-05-08", desc: "Iuran RT 003", type: "debit", amount: 84000 },
+    { id: 29, date: "2026-05-08", desc: "Pemasukan", type: "debit", amount: 70000 },
+    { id: 30, date: "2026-05-10", desc: "Pemasukan", type: "debit", amount: 150000 },
+    { id: 31, date: "2026-05-11", desc: "Iuran RT 002", type: "debit", amount: 74000 },
+    { id: 32, date: "2026-05-16", desc: "Pembuatan Acak Banjarsari", type: "kredit", amount: 813000 },
+    { id: 33, date: "2026-05-20", desc: "Iuran Ancak RT 003", type: "debit", amount: 271000 },
+    { id: 34, date: "2026-05-27", desc: "Iuran Ancak RT 001", type: "debit", amount: 271000 },
+    { id: 35, date: "2026-05-27", desc: "Iuran RT 001", type: "debit", amount: 112000 },
+    { id: 36, date: "2026-05-31", desc: "Wifii", type: "debit", amount: 270000 },
+    { id: 37, date: "2026-06-06", desc: "Iuran RT 003", type: "debit", amount: 88000 },
+    { id: 38, date: "2026-06-14", desc: "Iuran RT 002", type: "debit", amount: 76000 },
+    { id: 39, date: "2026-06-15", desc: "Iuran Ancak RT 002", type: "debit", amount: 271000 },
+    { id: 40, date: "2026-06-27", desc: "Iuran RT 001", type: "debit", amount: 114000 },
+    { id: 41, date: "2026-06-30", desc: "Wifii LDP", type: "debit", amount: 250000 },
+    { id: 42, date: "2026-07-03", desc: "Konsumsi Rapat", type: "kredit", amount: 100000 },
+    { id: 43, date: "2026-07-12", desc: "Iuran RT 003", type: "debit", amount: 90000 },
+    { id: 44, date: "2026-07-15", desc: "Iuran RT 002", type: "debit", amount: 78000 },
+    { id: 45, date: "2026-07-24", desc: "Konsumsi Rapat PKK", type: "kredit", amount: 100000 },
+    { id: 46, date: "2026-07-26", desc: "Konsumsi Rapat", type: "kredit", amount: 100000 },
+    { id: 47, date: "2026-07-28", desc: "Iuran RT 001", type: "debit", amount: 122000 },
+    { id: 48, date: "2026-07-30", desc: "Wifii LDP", type: "debit", amount: 270000 },
+    { id: 49, date: "2026-08-11", desc: "Iuran RT 003", type: "debit", amount: 90000 },
+    { id: 50, date: "2026-08-12", desc: "Wifii MY Rise", type: "debit", amount: 300000 },
+    { id: 51, date: "2026-08-12", desc: "Foto Copy Data Warga Ababil", type: "kredit", amount: 28000 },
+    { id: 52, date: "2026-08-21", desc: "Iuran RT 002", type: "debit", amount: 84000 },
+    { id: 53, date: "2026-08-29", desc: "Konsumsi Rapat", type: "kredit", amount: 100000 },
+    { id: 54, date: "2026-08-30", desc: "Pembuatan Gapura 17 Agustus", type: "kredit", amount: 2043000 },
+    { id: 55, date: "2026-08-30", desc: "Wifii LDP", type: "debit", amount: 500000 },
+    { id: 56, date: "2026-08-30", desc: "Iuran RT 001", type: "debit", amount: 122000 },
+    { id: 57, date: "2026-08-30", desc: "Wifii LDP", type: "debit", amount: 270000 },
+    { id: 58, date: "2026-09-10", desc: "Iuran RT 003", type: "debit", amount: 92000 },
+    { id: 59, date: "2026-09-24", desc: "Iuran RT 002", type: "debit", amount: 84000 },
+    { id: 60, date: "2026-09-25", desc: "Iuran RT 001", type: "debit", amount: 122000 },
+    { id: 61, date: "2026-09-26", desc: "Konsumsi Rapat PKK", type: "kredit", amount: 532000 },
+    { id: 62, date: "2026-09-27", desc: "Beli Buku PKK", type: "kredit", amount: 45000 },
+    { id: 63, date: "2026-09-30", desc: "Wifii LDP", type: "debit", amount: 270000 },
+    { id: 64, date: "2026-10-14", desc: "Iuran RT 003", type: "debit", amount: 94000 },
+    { id: 65, date: "2026-10-20", desc: "Stempel PKK RW", type: "kredit", amount: 60000 },
+    { id: 66, date: "2026-10-24", desc: "Iuran RT 002", type: "debit", amount: 84000 },
+    { id: 67, date: "2026-10-31", desc: "Iuran RT 003", type: "debit", amount: 118000 },
+    { id: 68, date: "2026-10-31", desc: "Wifii LDP", type: "debit", amount: 270000 },
+    { id: 69, date: "2026-11-06", desc: "Iuran RT 003", type: "debit", amount: 94000 },
+    { id: 70, date: "2026-11-27", desc: "Iuran RT 002", type: "debit", amount: 84000 },
+    { id: 71, date: "2026-11-30", desc: "Iuran RT 001", type: "debit", amount: 120000 },
+    { id: 72, date: "2026-11-30", desc: "Wifii LDP", type: "debit", amount: 270000 },
+    { id: 73, date: "2026-12-11", desc: "Iuran RT 003", type: "debit", amount: 94000 }
+  ];
+  const BULAN_NAMES = {
+    "01": "Januari", "02": "Februari", "03": "Maret", "04": "April",
+    "05": "Mei", "06": "Juni", "07": "Juli", "08": "Agustus",
+    "09": "September", "10": "Oktober", "11": "November", "12": "Desember"
+  };
+
+  let currentYear = 2026;
+  let db = JSON.parse(localStorage.getItem("kas_rw002_ababil2")) || {
+    2026: [...DEFAULT_DATA_2026],
+    2027: []
+  };
+
+  let ttdInfo = JSON.parse(localStorage.getItem("kas_rw002_ttd")) || {
+    jabatan1: "Ketua RW 002 Ababil 2",
+    nama1: "",
+    jabatan2: "Bendahara RW 002",
+    nama2: "",
+    kota: "Gresik"
+  };
+
+  document.getElementById("jabatan1").value = ttdInfo.jabatan1 ?? "Ketua RW 002 Ababil 2";
+  document.getElementById("nama1").value = ttdInfo.nama1 || ttdInfo.ketua || "";
+  document.getElementById("jabatan2").value = ttdInfo.jabatan2 ?? "Bendahara RW 002";
+  document.getElementById("nama2").value = ttdInfo.nama2 || ttdInfo.bendahara || "";
+  document.getElementById("kotaLaporan").value = ttdInfo.kota || "Gresik";
+
+  function saveTTD() {
+    ttdInfo = {
+      jabatan1: document.getElementById("jabatan1").value.trim() || "Ketua RW 002 Ababil 2",
+      nama1: document.getElementById("nama1").value.trim(),
+      jabatan2: document.getElementById("jabatan2").value.trim() || "Bendahara RW 002",
+      nama2: document.getElementById("nama2").value.trim(),
+      kota: document.getElementById("kotaLaporan").value.trim() || "Gresik"
+    };
+    localStorage.setItem("kas_rw002_ttd", JSON.stringify(ttdInfo));
+  }
+
+  function saveDB() {
+    localStorage.setItem("kas_rw002_ababil2", JSON.stringify(db));
+  }
+
+  function formatRp(num) {
+    return "Rp " + Number(num).toLocaleString("id-ID");
+  }
+
+  function switchYear(yr) {
+    currentYear = yr;
+    document.getElementById("tab2026").classList.toggle("active", yr === 2026);
+    document.getElementById("tab2027").classList.toggle("active", yr === 2027);
+    document.getElementById("labelTahun").innerText = yr;
+    render();
+  }
+
+  function calculateYear(yr, startBal) {
+    let list = [...(db[yr] || [])].sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
+    let bal = startBal;
+    let totalDebit = 0;
+    let totalKredit = 0;
+    const processed = list.map(item => {
+      if (item.type === "debit") {
+        bal += item.amount;
+        totalDebit += item.amount;
+      } else {
+        bal -= item.amount;
+        totalKredit += item.amount;
+      }
+      return { ...item, runningBal: bal };
+    });
+    return { processed, endBal: bal, totalDebit, totalKredit };
+  }
+
+  function render() {
+    const res2026 = calculateYear(2026, INITIAL_SALDO_2026);
+    const res2027 = calculateYear(2027, res2026.endBal);
+    const activeData = currentYear === 2026 ? res2026 : res2027;
+    const startBal = currentYear === 2026 ? INITIAL_SALDO_2026 : res2026.endBal;
+
+    document.getElementById("totalSaldo").innerText = formatRp(activeData.endBal);
+    document.getElementById("totalDebit").innerText = formatRp(activeData.totalDebit);
+    document.getElementById("totalKredit").innerText = formatRp(activeData.totalKredit);
+
+    const filterBulan = document.getElementById("filterBulan").value;
+    const container = document.getElementById("listContainer");
+    container.innerHTML = "";
+
+    const startCard = document.createElement("div");
+    startCard.className = "tx-card";
+    startCard.style.background = "#f8fafc";
+    startCard.innerHTML = `
+      <div class="tx-info">
+        <div class="tx-date">01 Januari ${currentYear}</div>
+        <div class="tx-desc">Saldo Awal Tahun ${currentYear}</div>
+      </div>
+      <div class="tx-right">
+        <div class="tx-nominal">${formatRp(startBal)}</div>
+      </div>`;
+    container.appendChild(startCard);
+
+    const grouped = {};
+    activeData.processed.forEach(tx => {
+      const m = tx.date.split("-")[1];
+      if (filterBulan !== "ALL" && m !== filterBulan) return;
+      if (!grouped[m]) grouped[m] = [];
+      grouped[m].push(tx);
+    });
+
+    Object.keys(grouped).sort().forEach(m => {
+      const groupDiv = document.createElement("div");
+      groupDiv.className = "month-group";
+      const txs = grouped[m];
+      const lastBal = txs[txs.length - 1].runningBal;
+
+      groupDiv.innerHTML = `
+        <div class="month-title">
+          <span>${BULAN_NAMES[m]} ${currentYear}</span>
+          <span>Saldo: ${formatRp(lastBal)}</span>
+        </div>`;
+
+      txs.forEach(tx => {
+        const card = document.createElement("div");
+        card.className = "tx-card";
+        const sign = tx.type === "debit" ? "+" : "-";
+        const cls = tx.type === "debit" ? "debit-text" : "kredit-text";
+        card.innerHTML = `
+          <div class="tx-info">
+            <div class="tx-date">${tx.date}</div>
+            <div class="tx-desc">${tx.desc}</div>
+            <div class="tx-bal">Saldo: ${formatRp(tx.runningBal)}</div>
+          </div>
+          <div class="tx-right">
+            <div class="tx-nominal ${cls}">${sign} ${formatRp(tx.amount)}</div>
+            <button type="button" class="del-btn" onclick="deleteTx(${tx.id})">Hapus</button>
+          </div>`;
+        groupDiv.appendChild(card);
+      });
+
+      container.appendChild(groupDiv);
+    });
+  }
+
+  function openModal() {
+    document.getElementById("modalYear").innerText = currentYear;
+    const today = new Date().toISOString().split("T")[0];
+    document.getElementById("inTanggal").value = today.startsWith(String(currentYear)) ? today : `${currentYear}-01-01`;
+    document.getElementById("inKet").value = "";
+    document.getElementById("inNominal").value = "";
+    document.getElementById("txModal").classList.add("open");
+  }
+
+  function closeModal() {
+    document.getElementById("txModal").classList.remove("open");
+  }
+
+  function saveTx() {
+    const date = document.getElementById("inTanggal").value;
+    const type = document.getElementById("inJenis").value;
+    const desc = document.getElementById("inKet").value.trim();
+    const amount = parseInt(document.getElementById("inNominal").value, 10);
+
+    if (!date || !desc || isNaN(amount) || amount <= 0) {
+      alert("Mohon isi semua data dengan benar.");
+      return;
+    }
+
+    const txYear = parseInt(date.split("-")[0], 10);
+    if (txYear !== 2026 && txYear !== 2027) {
+      alert("Tanggal harus di tahun 2026 atau 2027.");
+      return;
+    }
+
+    db[txYear].push({ id: Date.now(), date, desc, type, amount });
+    saveDB();
+    closeModal();
+    switchYear(txYear);
+  }
+
+  function deleteTx(id) {
+    if (!confirm("Hapus transaksi ini?")) return;
+    db[currentYear] = db[currentYear].filter(t => t.id !== id);
+    saveDB();
+    render();
+  }
+
+  function resetDefaultData() {
+    if (!confirm("PERINGATAN: Semua perubahan transaksi tahun 2026 & 2027 akan dihapus dan dikembalikan ke data awal Spreadsheet (Jan–Des 2026). Lanjutkan?")) return;
+    db = {
+      2026: [...DEFAULT_DATA_2026],
+      2027: []
+    };
+    saveDB();
+    switchYear(2026);
+    alert("Data berhasil dikembalikan ke pengaturan awal!");
+  }
+
+  function getTanggalCetak() {
+    const d = new Date();
+    const bulanIndo = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+    return `${ttdInfo.kota || "Gresik"}, ${d.getDate()} ${bulanIndo[d.getMonth()]} ${d.getFullYear()}`;
+  }
+
+  function triggerDownload(blob, filename) {
+    const reader = new FileReader();
+    reader.onloadend = function () {
+      const dataUrl = reader.result;
+      try {
+        const a = document.createElement("a");
+        a.href = dataUrl;
+        a.download = filename;
+        a.target = "_blank";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      } catch (e) {
+        alert("WebView memblokir unduhan otomatis. Silakan buka aplikasi ini lewat browser Chrome.");
+      }
+    };
+    reader.readAsDataURL(blob);
+  }
+  function backupExcelXlsx() {
+    saveTTD();
+    const res2026 = calculateYear(2026, INITIAL_SALDO_2026);
+    const res2027 = calculateYear(2027, res2026.endBal);
+    const allTx = [
+      ...res2026.processed.map(t => ({ ...t, yr: 2026 })),
+      ...res2027.processed.map(t => ({ ...t, yr: 2027 }))
+    ];
+    let rows = allTx.map(t => `
+      <tr>
+        <td>${t.yr}</td>
+        <td>${t.date}</td>
+        <td>${t.desc}</td>
+        <td>${t.type === "debit" ? t.amount : 0}</td>
+        <td>${t.type === "kredit" ? t.amount : 0}</td>
+        <td>${t.runningBal}</td>
+      </tr>`).join("");
+
+    const html = `
+      <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://w3.org">
+      <head><meta charset="UTF-8"></head>
+      <body>
+        <table border="1">
+          <tr><th>Tahun</th><th>Tanggal</th><th>Keterangan</th><th>Debit</th><th>Kredit</th><th>Saldo</th></tr>
+          ${rows}
+        </table>
+      </body></html>`;
+    const blob = new Blob([html], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+    const tgl = new Date().toISOString().split("T")[0];
+    triggerDownload(blob, `Backup_Kas_RW002_${tgl}.xlsx`);
+  }
+
+  function normalizeDateStr(val) {
+    if (!val) return null;
+    let s = String(val).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    const bulanMap = {
+      januari:"01", jan:"01", februari:"02", feburari:"02", feb:"02",
+      maret:"03", mar:"03", april:"04", apr:"04", mei:"05", may:"05",
+      juni:"06", jun:"06", juli:"07", jul:"07", agustus:"08", agu:"08", aug:"08",
+      september:"09", sep:"09", oktober:"10", okt:"10", oct:"10",
+      november:"11", nov:"11", desember:"12", des:"12", dec:"12"
+    };
+    const m1 = s.match(/^(\d{1,2})[\s\-\/]([a-zA-Z]+)[\s\-\/](\d{2,4})$/);
+    if (m1) {
+      const dd = m1[1].padStart(2, "0");
+      const mm = bulanMap[m1[2].toLowerCase()];
+      const yy = m1[3].length === 2 ? "20" + m1[3] : m1[3];
+      if (mm) return `${yy}-${mm}-${dd}`;
+    }
+    const m2 = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+    if (m2) {
+      return `${m2[3]}-${m2[2].padStart(2, "0")}-${m2[1].padStart(2, "0")}`;
+    }
+    if (/^\d{5}$/.test(s)) {
+      const serial = parseInt(s, 10);
+      const d = new Date(Date.UTC(1899, 11, 30) + serial * 86400000);
+      return d.toISOString().split("T")[0];
+    }
+    return null;
+  }
+
+  function parseNominal(val) {
+    if (val === undefined || val === null) return 0;
+    const cleaned = String(val).replace(/[^0-9\-]/g, "");
+    const num = parseInt(cleaned, 10);
+    return isNaN(num) ? 0 : Math.abs(num);
+  }
+
+  async function extractXlsxRows(arrayBuffer) {
+    const u8 = new Uint8Array(arrayBuffer);
+    const dv = new DataView(arrayBuffer);
+    const entries = {};
+    let pos = u8.length - 22;
+    while (pos >= 0 && dv.getUint32(pos, true) !== 0x06054b50) pos--;
+    if (pos < 0) throw new Error("Bukan file ZIP/XLSX valid");
+
+    const cdOffset = dv.getUint32(pos + 16, true);
+    const cdCount = dv.getUint16(pos + 10, true);
+    let ptr = cdOffset;
+    const dec = new TextDecoder("utf-8");
+
+    for (let i = 0; i < cdCount; i++) {
+      if (dv.getUint32(ptr, true) !== 0x02014b50) break;
+      const method = dv.getUint16(ptr + 10, true);
+      const compSize = dv.getUint32(ptr + 20, true);
+      const nameLen = dv.getUint16(ptr + 28, true);
+      const extraLen = dv.getUint16(ptr + 30, true);
+      const commentLen = dv.getUint16(ptr + 32, true);
+      const localOffset = dv.getUint32(ptr + 42, true);
+      const name = dec.decode(u8.slice(ptr + 46, ptr + 46 + nameLen));
+      ptr += 46 + nameLen + extraLen + commentLen;
+
+      if (name === "xl/sharedStrings.xml" || name.startsWith("xl/worksheets/sheet")) {
+        const lNameLen = dv.getUint16(localOffset + 26, true);
+        const lExtraLen = dv.getUint16(localOffset + 28, true);
+        const dataStart = localOffset + 30 + lNameLen + lExtraLen;
+        const rawSlice = u8.slice(dataStart, dataStart + compSize);
+        if (method === 0) {
+          entries[name] = dec.decode(rawSlice);
+        } else if (method === 8 && typeof DecompressionStream !== "undefined") {
+          const ds = new DecompressionStream("deflate-raw");
+          const writer = ds.writable.getWriter();
+          writer.write(rawSlice);
+          writer.close();
+          const buf = await new Response(ds.readable).arrayBuffer();
+          entries[name] = dec.decode(buf);
+        }
+      }
+    }
+
+    const parser = new DOMParser();
+    let sharedStrings = [];
+    if (entries["xl/sharedStrings.xml"]) {
+      const ssDoc = parser.parseFromString(entries["xl/sharedStrings.xml"], "text/xml");
+      sharedStrings = Array.from(ssDoc.getElementsByTagName("si")).map(si =>
+        Array.from(si.getElementsByTagName("t")).map(t => t.textContent).join("")
+      );
+    }
+
+    const allRows = [];
+    const sheetKeys = Object.keys(entries).filter(k => k.startsWith("xl/worksheets/sheet")).sort();
+    for (const sk of sheetKeys) {
+      const sDoc = parser.parseFromString(entries[sk], "text/xml");
+      const rows = Array.from(sDoc.getElementsByTagName("row"));
+      rows.forEach(r => {
+        const cells = Array.from(r.getElementsByTagName("c"));
+        const rowArr = [];
+        cells.forEach(c => {
+          const ref = c.getAttribute("r") || "";
+          const colLetters = ref.replace(/[0-9]/g, "");
+          let colIdx = 0;
+          for (let j = 0; j < colLetters.length; j++) {
+            colIdx = colIdx * 26 + (colLetters.charCodeAt(j) - 64);
+          }
+          colIdx = Math.max(0, colIdx - 1);
+          const type = c.getAttribute("t");
+          const vNode = c.getElementsByTagName("v")[0];
+          const isNode = c.getElementsByTagName("is")[0];
+          let val = "";
+          if (type === "s" && vNode) {
+            val = sharedStrings[parseInt(vNode.textContent, 10)] || "";
+          } else if (type === "inlineStr" && isNode) {
+            val = isNode.textContent || "";
+          } else if (vNode) {
+            val = vNode.textContent || "";
+          }
+          rowArr[colIdx] = val;
+        });
+        if (rowArr.length > 0) allRows.push(rowArr);
+      });
+    }
+    return allRows;
+  }
+
+  function convertTableRowsToDb(rows) {
+    const newDb = { 2026: [], 2027: [] };
+    let seq = 1;
+    rows.forEach(cols => {
+      if (!cols || cols.length < 3) return;
+      let dateStr = null;
+      let dateCol = -1;
+      for (let i = 0; i < Math.min(cols.length, 3); i++) {
+        const d = normalizeDateStr(cols[i]);
+        if (d) { dateStr = d; dateCol = i; break; }
+      }
+      if (!dateStr) return;
+
+      const yr = parseInt(dateStr.split("-")[0], 10);
+      if (yr !== 2026 && yr !== 2027) return;
+
+      const desc = String(cols[dateCol + 1] || "").trim();
+      if (!desc || /^saldo/i.test(desc)) return;
+
+      let debit = 0;
+      let kredit = 0;
+      if (dateCol === 1 && cols.length >= 6) {
+        debit = parseNominal(cols[4]);
+        kredit = parseNominal(cols[5]);
+        if (debit === 0 && kredit === 0) {
+          debit = parseNominal(cols[3]);
+          kredit = parseNominal(cols[4]);
+        }
+      } else {
+        debit = parseNominal(cols[dateCol + 2]);
+        kredit = parseNominal(cols[dateCol + 3]);
+      }
+
+      if (debit > 0) {
+        newDb[yr].push({ id: Date.now() + seq++, date: dateStr, desc, type: "debit", amount: debit });
+      } else if (kredit > 0) {
+        newDb[yr].push({ id: Date.now() + seq++, date: dateStr, desc, type: "kredit", amount: kredit });
+      }
+    });
+    return newDb;
+  }
+
+  async function restoreDataFile(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    try {
+      const fname = file.name.toLowerCase();
+      let importedDb = null;
+
+      if (fname.endsWith(".json")) {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        importedDb = parsed.db ? parsed.db : parsed;
+      } else {
+        const buf = await file.arrayBuffer();
+        const head = new TextDecoder("utf-8").decode(buf.slice(0, 200)).trim();
+        if (head.startsWith("PK")) {
+          const rows = await extractXlsxRows(buf);
+          importedDb = convertTableRowsToDb(rows);
+        } else if (head.includes("<table") || head.includes("<html")) {
+          const htmlText = new TextDecoder("utf-8").decode(buf);
+          const doc = new DOMParser().parseFromString(htmlText, "text/html");
+          const rows = Array.from(doc.querySelectorAll("tr")).map(tr =>
+            Array.from(tr.querySelectorAll("td, th")).map(td => td.textContent.trim())
+          );
+          importedDb = convertTableRowsToDb(rows);
+        } else {
+          const csvText = new TextDecoder("utf-8").decode(buf);
+          const rows = csvText.split(/\r?\n/).map(line => line.split(/[;,]/));
+          importedDb = convertTableRowsToDb(rows);
+        }
+      }
+
+      const list2026 = importedDb?.[2026] || [];
+      const list2027 = importedDb?.[2027] || [];
+      const totalCount = list2026.length + list2027.length;
+
+      if (totalCount === 0) {
+        throw new Error("Tidak ditemukan baris transaksi tahun 2026/2027 di dalam file.");
+      }
+
+      if (!confirm(`Ditemukan ${totalCount} transaksi (2026: ${list2026.length}, 2027: ${list2027.length}). Ganti data saat ini?`)) {
+        event.target.value = "";
+        return;
+      }
+
+      db = { 2026: list2026, 2027: list2027 };
+      saveDB();
+      render();
+      alert(`Berhasil memulihkan ${totalCount} transaksi dari ${file.name}!`);
+    } catch (err) {
+      alert("Gagal membaca file Excel: " + err.message);
+    }
+    event.target.value = "";
+  }
+  function downloadPDFOffline() {
+    saveTTD();
+    const res2026 = calculateYear(2026, INITIAL_SALDO_2026);
+    const res2027 = calculateYear(2027, res2026.endBal);
+    const activeData = currentYear === 2026 ? res2026 : res2027;
+    const startBal = currentYear === 2026 ? INITIAL_SALDO_2026 : res2026.endBal;
+    const filterBulan = document.getElementById("filterBulan").value;
+    const filtered = activeData.processed.filter(t => filterBulan === "ALL" || t.date.split("-")[1] === filterBulan);
+
+    const esc = (s) => String(s).replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+    const padR = (s, w) => String(s).length >= w ? String(s).slice(0, w) : " ".repeat(w - String(s).length) + String(s);
+    const padL = (s, w) => String(s).length >= w ? String(s).slice(0, w) : String(s) + " ".repeat(w - String(s).length);
+
+    let lines = [];
+    lines.push("              LAPORAN KEUANGAN KAS RW 002 ABABIL 2");
+    lines.push(`              Tahun Buku: ${currentYear} ${filterBulan !== "ALL" ? "(" + BULAN_NAMES[filterBulan] + ")" : "(Semua Bulan)"}`);
+    lines.push("==========================================================================================");
+    lines.push("TANGGAL    | KETERANGAN                  |      DEBIT (+) |     KREDIT (-) |    SALDO AKHIR");
+    lines.push("------------------------------------------------------------------------------------------");
+    lines.push(`${currentYear}-01-01 | Saldo Awal Tahun ${currentYear}       |              - |              - | ${padR(formatRp(startBal), 14)}`);
+
+    filtered.forEach(t => {
+      const deb = t.type === "debit" ? formatRp(t.amount) : "-";
+      const kre = t.type === "kredit" ? formatRp(t.amount) : "-";
+      lines.push(`${t.date} | ${padL(t.desc, 27)} | ${padR(deb, 14)} | ${padR(kre, 14)} | ${padR(formatRp(t.runningBal), 14)}`);
+    });
+
+    lines.push("------------------------------------------------------------------------------------------");
+    lines.push(`           | TOTAL KESELURUHAN           | ${padR(formatRp(activeData.totalDebit), 14)} | ${padR(formatRp(activeData.totalKredit), 14)} | ${padR(formatRp(activeData.endBal), 14)}`);
+    lines.push("==========================================================================================");
+    lines.push("");
+
+    const jab1 = ttdInfo.jabatan1 || "Ketua RW 002 Ababil 2";
+    const jab2 = ttdInfo.jabatan2 || "Bendahara RW 002";
+    const nm1 = ttdInfo.nama1 ? `( ${ttdInfo.nama1} )` : "( ............................ )";
+    const nm2 = ttdInfo.nama2 ? `( ${ttdInfo.nama2} )` : "( ............................ )";
+    const tglCetak = getTanggalCetak();
+
+    const sigBlock = [
+      "",
+      `                                                      ${tglCetak}`,
+      "         Mengetahui,                                  Dibuat oleh,",
+      `         ${padL(jab1, 45)}${jab2}`,
+      "",
+      "",
+      "",
+      `         ${padL(nm1, 45)}${nm2}`
+    ];
+
+    const perPage = 44;
+    let pages = [];
+    for (let i = 0; i < lines.length; i += perPage) {
+      pages.push(lines.slice(i, i + perPage));
+    }
+    if (pages.length === 0) pages.push([]);
+    if (pages[pages.length - 1].length + sigBlock.length > perPage) {
+      pages.push(sigBlock);
+    } else {
+      pages[pages.length - 1] = pages[pages.length - 1].concat(sigBlock);
+    }
+
+    let objs = [];
+    objs.push("1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj");
+    let pageIds = [];
+    let nextId = 4;
+    let pageObjs = [];
+
+    pages.forEach(pLines => {
+      const pId = nextId++;
+      const cId = nextId++;
+      pageIds.push(`${pId} 0 R`);
+      let stream = "BT /F1 8.5 Tf 30 800 Td 15 TL\n";
+      pLines.forEach(l => { stream += `(${esc(l)}) Tj T*\n`; });
+      stream += "ET";
+      pageObjs.push(`${pId} 0 obj << /Type /Page /Parent 2 0 R /Resources << /Font << /F1 3 0 R >> >> /MediaBox [0 0 595 842] /Contents ${cId} 0 R >> endobj`);
+      pageObjs.push(`${cId} 0 obj << /Length ${stream.length} >> stream\n${stream}\nendstream endobj`);
+    });
+
+    objs.push(`2 0 obj << /Type /Pages /Kids [${pageIds.join(" ")}] /Count ${pages.length} >> endobj`);
+    objs.push("3 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Courier >> endobj");
+    objs = objs.concat(pageObjs);
+
+    let pdf = "%PDF-1.4\n";
+    let offsets = [];
+    objs.forEach(o => {
+      offsets.push(pdf.length);
+      pdf += o + "\n";
+    });
+    const xrefPos = pdf.length;
+    pdf += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`;
+    for (let i = 1; i < offsets.length; i++) {
+      pdf += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
+    }
+    pdf += `trailer << /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
+
+    const blob = new Blob([pdf], { type: "application/pdf" });
+    triggerDownload(blob, `Laporan_Kas_RW002_${currentYear}_${filterBulan}.pdf`);
+  }
+
+  function downloadExcelOffline() {
+    saveTTD();
+    const res2026 = calculateYear(2026, INITIAL_SALDO_2026);
+    const res2027 = calculateYear(2027, res2026.endBal);
+    const activeData = currentYear === 2026 ? res2026 : res2027;
+    const startBal = currentYear === 2026 ? INITIAL_SALDO_2026 : res2026.endBal;
+    const filterBulan = document.getElementById("filterBulan").value;
+    const filtered = activeData.processed.filter(t => filterBulan === "ALL" || t.date.split("-")[1] === filterBulan);
+
+    const jab1 = ttdInfo.jabatan1 || "Ketua RW 002 Ababil 2";
+    const jab2 = ttdInfo.jabatan2 || "Bendahara RW 002";
+    const nm1 = ttdInfo.nama1 ? `( ${ttdInfo.nama1} )` : "( .............................. )";
+    const nm2 = ttdInfo.nama2 ? `( ${ttdInfo.nama2} )` : "( .............................. )";
+
+    let rowsHtml = `
+      <tr>
+        <td>01 Januari ${currentYear}</td>
+        <td>Saldo Awal Tahun ${currentYear}</td>
+        <td style="text-align:right">${startBal}</td>
+        <td style="text-align:right">0</td>
+        <td style="text-align:right">0</td>
+        <td style="text-align:right"><b>${startBal}</b></td>
+      </tr>`;
+
+    filtered.forEach(t => {
+      rowsHtml += `
+      <tr>
+        <td>${t.date}</td>
+        <td>${t.desc}</td>
+        <td></td>
+        <td style="text-align:right">${t.type === "debit" ? t.amount : 0}</td>
+        <td style="text-align:right">${t.type === "kredit" ? t.amount : 0}</td>
+        <td style="text-align:right"><b>${t.runningBal}</b></td>
+      </tr>`;
+    });
+
+    const excelContent = `
+      <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://w3.org">
+      <head><meta charset="UTF-8"></head>
+      <body>
+        <table border="1" cellspacing="0" cellpadding="4">
+          <tr><td colspan="6" style="font-size:14pt;font-weight:bold;text-align:center;border:none;">LAPORAN KEUANGAN KAS RW 002 ABABIL 2</td></tr>
+          <tr><td colspan="6" style="text-align:center;border:none;">Tahun Buku: ${currentYear} ${filterBulan !== "ALL" ? "(" + BULAN_NAMES[filterBulan] + ")" : "(Semua Bulan)"}</td></tr>
+          <tr><td colspan="6" style="border:none;"></td></tr>
+          <tr style="background:#ccfbf1;font-weight:bold;text-align:center;">
+            <th>Tanggal</th>
+            <th>Keterangan</th>
+            <th>Saldo Awal</th>
+            <th>Debit (+)</th>
+            <th>Kredit (-)</th>
+            <th>Saldo Akhir</th>
+          </tr>
+          ${rowsHtml}
+          <tr style="background:#f1f5f9;font-weight:bold;">
+            <td colspan="3" style="text-align:center;">TOTAL KESELURUHAN</td>
+            <td style="text-align:right;">${activeData.totalDebit}</td>
+            <td style="text-align:right;">${activeData.totalKredit}</td>
+            <td style="text-align:right;">${activeData.endBal}</td>
+          </tr>
+          <tr><td colspan="6" style="border:none;"></td></tr>
+          <tr>
+            <td colspan="3" style="border:none;"></td>
+            <td colspan="3" style="text-align:center;border:none;">${getTanggalCetak()}</td>
+          </tr>
+          <tr>
+            <td colspan="3" style="text-align:center;border:none;">Mengetahui,<br>${jab1}</td>
+            <td colspan="3" style="text-align:center;border:none;">Dibuat oleh,<br>${jab2}</td>
+          </tr>
+          <tr><td colspan="6" style="height:45px;border:none;"></td></tr>
+          <tr>
+            <td colspan="3" style="text-align:center;font-weight:bold;border:none;">${nm1}</td>
+            <td colspan="3" style="text-align:center;font-weight:bold;border:none;">${nm2}</td>
+          </tr>
+        </table>
+      </body>
+      </html>`;
+
+    const blob = new Blob([excelContent], { type: "application/vnd.ms-excel" });
+    triggerDownload(blob, `Laporan_Kas_RW002_${currentYear}_${filterBulan}.xls`);
+  }
+
+  render();
+
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    const swCode = `
+      const CACHE = 'kas-rw002-v1';
+      self.addEventListener('install', e => {
+        e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./'])));
+        self.skipWaiting();
+      });
+      self.addEventListener('fetch', e => {
+        e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
+      });
+    `;
+    const swBlob = new Blob([swCode], { type: "application/javascript" });
+    navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+  }
+</script>
+</body>
+</html>
 
